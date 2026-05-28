@@ -1,0 +1,61 @@
+services:
+   mongod:
+      image: mongodb/mongodb-community-server:latest
+      container_name: mongod-community
+      hostname: mongod.search-community
+      user: root
+      environment:
+         MONGODB_INITDB_ROOT_USERNAME: root
+         MONGODB_INITDB_ROOT_PASSWORD_FILE: /run/secrets/password
+      entrypoint: ["/bin/bash", "-c"]
+      command:
+         - |
+            install -m 400 -o mongodb -g mongodb /etc/keyfile-src /etc/keyfile && \
+            exec python3 /usr/local/bin/docker-entrypoint.py mongod \
+               --config /etc/mongod.conf \
+               --replSetMember=mongod.search-community:27017
+      ports:
+         - 27017:27017
+      volumes:
+         - ./mongod.conf:/etc/mongod.conf:ro
+         - ./keyfile:/etc/keyfile-src:ro
+         - ./password:/run/secrets/password:ro
+         - mongod_data:/data/db
+         # - ./sampledata.archive:/sampledata.archive
+      networks:
+         search-community:
+            aliases:
+               - mongod.search-community
+
+   mongot:
+      image: mongodb/mongodb-community-search:latest
+      entrypoint:
+         - /mongot-community/mongot
+         - --config=/mongot-community/config.default.yml
+         - --internalListAllIndexesForTesting=true
+      container_name: mongot-community-pupr
+      hostname: mongot-community.search-community
+      networks:
+         search-community:
+            aliases:
+               - mongot-community.search-community
+      volumes:
+         - mongot_data:/data/mongot
+         - ./mongot.conf:/mongot-community/config.default.yml
+         - ./password:/mongot-community/password:ro
+         # - ./voyage-api-query-key:/mongot-community/voyage-api-query-key:ro # Omit if you don't want Automated Embedding
+         # - ./voyage-api-indexing-key:/mongot-community/voyage-api-indexing-key:ro # Omit if you don't want Automated Embedding
+      depends_on:
+         - mongod
+      ports:
+         - 27028:27028  # Query server port from config
+         - 9946:9946    # Metrics port from config
+
+volumes:
+   mongod_data:
+   mongot_data:
+
+networks:
+   search-community:
+      name: search-community
+      # external: true  # Use an external network if it exists. Comment this line if you want to create a new network.

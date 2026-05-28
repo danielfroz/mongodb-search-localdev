@@ -1,0 +1,10 @@
+# Ignore everything by default
+*
+
+# Track only the files needed to bring the stack up
+!.gitignore
+!docker-compose.yml
+!mongod.conf
+!mongot.conf
+!setup.sh
+!*.md
