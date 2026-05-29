@@ -1,7 +1,7 @@
 services:
    mongod:
       image: mongodb/mongodb-community-server:latest
-      container_name: mongod-community
+      container_name: mongod
       hostname: mongod.search-community
       user: root
       environment:
@@ -33,7 +33,7 @@ services:
          - /mongot-community/mongot
          - --config=/mongot-community/config.default.yml
          - --internalListAllIndexesForTesting=true
-      container_name: mongot-community-pupr
+      container_name: mongot
       hostname: mongot-community.search-community
       networks:
          search-community:

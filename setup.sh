@@ -3,7 +3,7 @@ set -e
 
 cd "$(dirname "$0")"
 
-CONTAINER=mongod-community
+CONTAINER=mongod
 URI="mongodb://localhost:27017/admin?authSource=admin"
 
 # Replica set internal auth keyfile (generated once).
