@@ -1,8 +1,10 @@
 # Local MongoDB + Atlas Search (mongot) dev stack
 
-A single-node MongoDB replica set (`rs0`) with `mongot-community` (Atlas Search).
+A single-node MongoDB replica set (`rs0`) with `mongot-community` (Atlas
+Search).
 
-For an explanation of how the script and compose file work, see [MORE.md](./MORE.md).
+For an explanation of how the script and compose file work, see
+[MORE.md](./MORE.md).
 
 ## Prerequisites
 
@@ -12,7 +14,7 @@ For an explanation of how the script and compose file work, see [MORE.md](./MORE
 ## Run
 
 ```sh
-sh ./setup.sh
+sh ./setup.podman.sh
 ```
 
 That's it. The script generates secrets on first run, starts both containers,
@@ -24,11 +26,11 @@ and creates the search user. Safe to re-run.
 mongodb://root:password@localhost:27017/?authSource=admin&directConnection=true&replicaSet=rs0
 ```
 
-| Endpoint              | Address           |
-|-----------------------|-------------------|
-| MongoDB               | `localhost:27017` |
-| Mongot gRPC (search)  | `localhost:27028` |
-| Mongot metrics        | `localhost:9946`  |
+| Endpoint             | Address           |
+| -------------------- | ----------------- |
+| MongoDB              | `localhost:27017` |
+| Mongot gRPC (search) | `localhost:27028` |
+| Mongot metrics       | `localhost:9946`  |
 
 ## Stop / reset
 
@@ -40,7 +42,7 @@ podman compose down -v       # stop and wipe data (fresh init next setup.sh)
 ## Credentials (local dev only)
 
 | User          | Password   | Role                |
-|---------------|------------|---------------------|
+| ------------- | ---------- | ------------------- |
 | `root`        | `password` | `root`              |
 | `mongot_user` | `password` | `searchCoordinator` |
 

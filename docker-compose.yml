@@ -1,9 +1,10 @@
 services:
    mongod:
-      image: mongodb/mongodb-community-server:latest
+      image: mongodb/mongodb-community-server:8.3.4-ubuntu2204-slim
       container_name: mongod
       hostname: mongod.search-community
       user: root
+      restart: unless-stopped
       environment:
          MONGODB_INITDB_ROOT_USERNAME: root
          MONGODB_INITDB_ROOT_PASSWORD_FILE: /run/secrets/password
@@ -13,7 +14,7 @@ services:
             install -m 400 -o mongodb -g mongodb /etc/keyfile-src /etc/keyfile && \
             exec python3 /usr/local/bin/docker-entrypoint.py mongod \
                --config /etc/mongod.conf \
-               --replSetMember=mongod.search-community:27017
+               --replSetMember=mongod:27017
       ports:
          - 27017:27017
       volumes:
@@ -21,24 +22,16 @@ services:
          - ./keyfile:/etc/keyfile-src:ro
          - ./password:/run/secrets/password:ro
          - mongod_data:/data/db
-         # - ./sampledata.archive:/sampledata.archive
-      networks:
-         search-community:
-            aliases:
-               - mongod.search-community
 
    mongot:
-      image: mongodb/mongodb-community-search:latest
+      image: mongodb/mongodb-community-search:0.69.1
       entrypoint:
          - /mongot-community/mongot
          - --config=/mongot-community/config.default.yml
          - --internalListAllIndexesForTesting=true
       container_name: mongot
-      hostname: mongot-community.search-community
-      networks:
-         search-community:
-            aliases:
-               - mongot-community.search-community
+      hostname: mongot.search-community
+      restart: unless-stopped
       volumes:
          - mongot_data:/data/mongot
          - ./mongot.conf:/mongot-community/config.default.yml
@@ -47,15 +40,9 @@ services:
          # - ./voyage-api-indexing-key:/mongot-community/voyage-api-indexing-key:ro # Omit if you don't want Automated Embedding
       depends_on:
          - mongod
-      ports:
-         - 27028:27028  # Query server port from config
-         - 9946:9946    # Metrics port from config
+      # ports:
+         # - 27028:27028  # Query server port from config
 
 volumes:
    mongod_data:
    mongot_data:
-
-networks:
-   search-community:
-      name: search-community
-      # external: true  # Use an external network if it exists. Comment this line if you want to create a new network.
